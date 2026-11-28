@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Music — Free Fire Panel</title>
+<title>Melodia — Sopar Music</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   :root{
     --bg:#0b0f17; --panel:#131a26; --panel-2:#1a2231;
     --stroke:rgba(255,255,255,.08); --stroke-2:rgba(255,255,255,.13);
     --text:#f8fafc; --muted:#94a3b8;
-    --accent:#ff7a1a; --accent-2:#ffb347; --cyan:#38bdf8; --radius:16px;
+    --accent:#ff7a1a; --accent-2:#ffb347; --cyan:#38bdf8; --violet:#8b5cf6; --radius:16px;
   }
   body{
     font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
@@ -22,30 +22,31 @@
       var(--bg);
     -webkit-font-smoothing:antialiased;
   }
-  .music-wrap{position:relative; z-index:1; max-width:880px; margin:0 auto; display:flex; flex-direction:column; gap:18px}
-  .music-head h1{font-size:26px; letter-spacing:-.4px}
-  .music-head p{margin-top:6px; font-size:13px; color:var(--muted); line-height:1.6}
-  .card{
-    position:relative; overflow:hidden; padding:20px;
-    background:var(--panel); border:1px solid var(--stroke);
-    border-radius:var(--radius);
-    box-shadow:0 26px 54px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+  .wrap{position:relative; z-index:1; max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:18px}
+
+  /* ---------- hero ---------- */
+  .hero{display:flex; flex-direction:column; gap:14px; padding-top:6px}
+  .brand{display:flex; align-items:center; gap:12px}
+  .brand-logo{
+    width:48px; height:48px; flex:none; border-radius:14px; display:grid; place-items:center;
+    font-size:22px; color:#fff; background:linear-gradient(135deg,var(--accent),var(--violet));
+    box-shadow:0 16px 34px -18px rgba(255,122,26,.95);
   }
-  .card::before{
-    content:""; position:absolute; inset:0 0 auto 0; height:3px;
-    background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--cyan),#8b5cf6);
+  .brand h1{font-size:26px; letter-spacing:-.5px; line-height:1.1}
+  .brand-sub{font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-top:3px}
+  .hero p.tag{font-size:13px; color:var(--muted); line-height:1.65; max-width:56ch}
+
+  .add-form{display:flex; gap:8px; flex-wrap:wrap}
+  .add-form input, .filter, .seek, .vol input{
+    font-family:inherit; font-size:13.5px; color:var(--text);
+    background:rgba(255,255,255,.04); border:1px solid var(--stroke-2); border-radius:11px;
+    padding:11px 13px; transition:border-color .2s, background .2s;
   }
-  .card h2{font-size:13px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
-  .sc-form{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
-  .sc-form input{
-    flex:1 1 220px; min-width:0; font-family:inherit; font-size:13.5px; color:var(--text);
-    padding:11px 13px; border-radius:11px;
-    background:rgba(255,255,255,.04); border:1px solid var(--stroke-2);
-    transition:border-color .2s, background .2s;
-  }
-  .sc-form input::placeholder{color:#7b849b}
-  .sc-form input:focus{outline:none; border-color:rgba(255,122,26,.65); background:rgba(255,255,255,.06)}
-  .sc-form button{
+  .add-form input::placeholder, .filter::placeholder{color:#7b849b}
+  .add-form input:focus, .filter:focus{outline:none; border-color:rgba(255,122,26,.65); background:rgba(255,255,255,.06)}
+  #addUrl{flex:3 1 260px; min-width:0}
+  #addTitle, #addArtist{flex:1 1 130px; min-width:0}
+  .btn-primary{
     appearance:none; border:0; cursor:pointer; font-family:inherit;
     font-size:12.5px; font-weight:800; letter-spacing:.04em; color:#fff;
     padding:11px 20px; border-radius:11px;
@@ -53,33 +54,125 @@
     box-shadow:0 12px 26px -16px rgba(255,122,26,.95);
     transition:transform .12s, filter .2s;
   }
-  .sc-form button:hover{filter:brightness(1.07)}
-  .sc-form button:active{transform:scale(.97)}
-  .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px}
-  .chip{
-    cursor:pointer; font-family:inherit; font-size:11.5px; font-weight:700; color:#cbd4e6;
-    padding:7px 13px; border-radius:999px;
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-primary:active{transform:scale(.97)}
+  .hint{font-size:11.5px; color:#7b849b; line-height:1.6}
+
+  /* ---------- cards ---------- */
+  .card{
+    position:relative; overflow:hidden; padding:20px;
+    background:var(--panel); border:1px solid var(--stroke); border-radius:var(--radius);
+    box-shadow:0 26px 54px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .card::before{
+    content:""; position:absolute; inset:0 0 auto 0; height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--cyan),var(--violet));
+  }
+
+  /* ---------- player ---------- */
+  .player{display:grid; grid-template-columns:170px 1fr; gap:20px; align-items:center}
+  .cover{
+    position:relative; width:170px; height:170px; flex:none; border-radius:14px; overflow:hidden;
+    display:grid; place-items:center; font-size:44px; color:rgba(255,255,255,.85);
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255,179,71,.5), transparent 60%),
+      linear-gradient(135deg,#1f2a3c,#0e1420);
+    border:1px solid var(--stroke-2);
+  }
+  .cover::after{
+    content:""; position:absolute; inset:0; border-radius:14px;
+    background:repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 1px, transparent 1px 9px);
+    opacity:.5; pointer-events:none;
+  }
+  .bars{display:none; position:absolute; bottom:12px; left:0; right:0; height:26px; gap:4px; justify-content:center; align-items:flex-end}
+  .bars i{display:block; width:5px; border-radius:3px; background:linear-gradient(180deg,var(--accent-2),var(--accent)); height:8px; animation:eq .9s ease-in-out infinite}
+  .bars i:nth-child(2){animation-delay:.15s}
+  .bars i:nth-child(3){animation-delay:.3s}
+  .bars i:nth-child(4){animation-delay:.45s}
+  .bars i:nth-child(5){animation-delay:.6s}
+  @keyframes eq{0%,100%{height:7px}50%{height:24px}}
+  .cover.playing .bars{display:flex}
+  .cover.playing::after{animation:spin 14s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .now{min-width:0; display:flex; flex-direction:column; gap:8px}
+  .now-label{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
+  .now h2{font-size:19px; line-height:1.3; letter-spacing:-.2px; overflow-wrap:anywhere}
+  .now-artist{font-size:12.5px; color:var(--muted)}
+  .seek-row{display:flex; align-items:center; gap:10px; margin-top:4px}
+  .seek-row span{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; min-width:34px}
+  .seek-row span:last-child{text-align:right}
+
+  .seek, .vol input{-webkit-appearance:none; appearance:none; padding:0; height:6px; border-radius:999px; background:rgba(255,255,255,.12); border:0; cursor:pointer; flex:1}
+  .seek::-webkit-slider-thumb, .vol input::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:13px; height:13px; border-radius:50%;
+    background:var(--accent-2); border:2px solid #0b0f17; box-shadow:0 0 0 3px rgba(255,122,26,.25);
+  }
+  .seek::-moz-range-thumb, .vol input::-moz-range-thumb{
+    width:13px; height:13px; border-radius:50%; background:var(--accent-2);
+    border:2px solid #0b0f17;
+  }
+  .seek:disabled{opacity:.45; cursor:default}
+
+  .controls{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .ctrl{
+    appearance:none; cursor:pointer; font-family:inherit; font-size:15px; color:#cbd4e6;
+    width:40px; height:40px; display:grid; place-items:center; border-radius:11px;
     background:rgba(255,255,255,.04); border:1px solid var(--stroke);
-    transition:background .2s, color .2s, border-color .2s;
+    transition:background .2s, color .2s, border-color .2s, transform .12s;
   }
-  .chip:hover{background:rgba(255,255,255,.08); color:#fff; border-color:var(--stroke-2)}
-  #scPlayer{margin-top:14px}
-  #scPlayer iframe{display:block; width:100%; border:0; border-radius:12px}
-  .empty{
-    margin-top:14px; padding:16px; border-radius:12px; font-size:12.5px; line-height:1.7;
-    color:var(--muted); background:rgba(255,255,255,.03);
-    border:1px dashed var(--stroke-2);
+  .ctrl:hover{background:rgba(255,255,255,.09); color:#fff; border-color:var(--stroke-2)}
+  .ctrl:active{transform:scale(.94)}
+  .ctrl:focus-visible{outline:2px solid rgba(255,122,26,.7); outline-offset:2px}
+  .ctrl.main{
+    width:52px; height:52px; font-size:19px; color:#fff; border:0;
+    background:linear-gradient(180deg,rgba(255,122,26,.95),rgba(255,90,20,.95));
+    box-shadow:0 14px 30px -16px rgba(255,122,26,.95);
   }
+  .ctrl.on{color:#fff; border-color:rgba(255,122,26,.5); background:rgba(255,122,26,.16)}
+  .vol{display:flex; align-items:center; gap:8px; margin-left:auto; min-width:120px}
+  .vol span{font-size:13px; color:var(--muted)}
+  .vol input{flex:0 1 90px}
+
+  /* ---------- playlist ---------- */
+  .list-head{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+  .list-head h2{font-size:13px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:8px}
+  .pill{font-size:10.5px; font-weight:800; color:var(--accent-2); background:rgba(255,122,26,.14); border:1px solid rgba(255,122,26,.3); border-radius:999px; padding:2px 8px}
+  .filter{flex:1 1 160px; min-width:0; margin-left:auto; max-width:280px; padding:9px 12px; font-size:12.5px}
+
+  .tracklist{list-style:none; display:flex; flex-direction:column; gap:6px}
+  .track{
+    display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:11px;
+    border:1px solid transparent; background:rgba(255,255,255,.02); cursor:pointer;
+    transition:background .18s, border-color .18s;
+  }
+  .track:hover{background:rgba(255,255,255,.06); border-color:var(--stroke)}
+  .track.active{background:linear-gradient(180deg,rgba(255,122,26,.16),rgba(255,122,26,.04)); border-color:rgba(255,122,26,.38)}
+  .track-num{width:22px; flex:none; text-align:center; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .track.active .track-num{color:var(--accent-2)}
+  .track-info{min-width:0; flex:1}
+  .track-title{font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .track-artist{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .track-time{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .track-del{
+    appearance:none; cursor:pointer; font-family:inherit; font-size:14px; line-height:1;
+    color:var(--muted); background:transparent; border:0; padding:6px 8px; border-radius:8px;
+    transition:color .2s, background .2s;
+  }
+  .track-del:hover{color:#ff6b6b; background:rgba(255,107,107,.12)}
+
+  .empty{padding:18px; border-radius:12px; font-size:12.5px; line-height:1.75; color:var(--muted); background:rgba(255,255,255,.03); border:1px dashed var(--stroke-2)}
   .empty code{color:var(--accent-2); font-size:12px}
-  .open-sc{
-    display:inline-flex; align-items:center; gap:8px; margin-top:14px;
-    text-decoration:none; font-size:12.5px; font-weight:800; color:#fff;
-    padding:11px 18px; border-radius:11px;
-    background:rgba(255,255,255,.06); border:1px solid var(--stroke-2);
-    transition:background .2s, border-color .2s;
+  .foot{padding-top:6px; font-size:11px; color:#5f6a80; line-height:1.7; text-align:center}
+
+  @media (max-width:680px){
+    body{padding:18px 12px 48px}
+    .player{grid-template-columns:1fr; justify-items:center; text-align:center}
+    .now{width:100%}
+    .controls{justify-content:center}
+    .vol{margin-left:0; flex-basis:100%; justify-content:center}
+    .brand h1{font-size:22px}
   }
-  .open-sc:hover{background:rgba(255,255,255,.1); border-color:rgba(255,122,26,.5)}
-  @media (max-width:680px){ body{padding:18px 12px 48px} .music-head h1{font-size:22px} }
   @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
 
   /* ================= MENU: HAMBURGER + DRAWER ================= */
@@ -112,7 +205,7 @@
   }
   body.menu-open .menu-drawer{transform:none; visibility:visible; transition:transform .3s cubic-bezier(.22,.9,.24,1), visibility 0s}
   .menu-head{display:flex; align-items:center; gap:10px; padding:2px 4px 14px; border-bottom:1px solid var(--stroke)}
-  .menu-logo{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:13px; font-weight:900; color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 10px 22px -14px rgba(255,122,26,.9)}
+  .menu-logo{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:15px; font-weight:900; color:#fff; background:linear-gradient(135deg,var(--accent),var(--violet)); box-shadow:0 10px 22px -14px rgba(255,122,26,.9)}
   .menu-title{font-size:13px; font-weight:800; letter-spacing:.04em}
   .menu-sub{font-size:10px; color:var(--muted); letter-spacing:.09em; text-transform:uppercase}
   .menu-nav{display:flex; flex-direction:column; gap:4px; padding-top:12px}
@@ -129,111 +222,406 @@
 </head>
 <body>
 
-<!-- ===================== MENU ===================== --><button class="menu-btn" id="menuBtn" type="button"
+<!-- ===================== MENU ===================== -->
+<button class="menu-btn" id="menuBtn" type="button"
         aria-label="Buka menu" aria-expanded="false" aria-controls="menuDrawer">
   <span></span><span></span><span></span></button>
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" aria-label="Menu utama" aria-hidden="true">
   <div class="menu-head">
-    <div class="menu-logo">XE</div>
+    <div class="menu-logo">♪</div>
     <div>
-      <div class="menu-title">XENXOR</div>
-      <div class="menu-sub">Free Fire Panel</div>
+      <div class="menu-title">SOPAR</div>
+      <div class="menu-sub">Melodia</div>
     </div>
   </div>
   <nav class="menu-nav">
+    <a class="menu-link" href="music.html" aria-current="page"><span class="menu-ico">♪</span>Melodia</a>
     <a class="menu-link" href="freefire-dashboard.html"><span class="menu-ico">▦</span>Dashboard</a>
-    <a class="menu-link" href="music.html" aria-current="page"><span class="menu-ico">♪</span>Music</a>
     <a class="menu-link" href="admin.html"><span class="menu-ico">⚙</span>Admin</a>
     <a class="menu-link" href="index.html"><span class="menu-ico">⌂</span>Beranda</a>
   </nav>
   <div class="menu-foot">
-    Statistik akun &amp; pemutar musik.<br>
+    Melodia — pemutar musik pribadi.<br>
     Tekan <b>Esc</b> untuk menutup menu.
   </div>
 </aside>
 
-<main class="music-wrap">
-  <header class="music-head">
-    <h1>Music</h1>
-    <p>Cari lagu lewat SoundCloud, atau putar playlist yang sudah disiapkan lewat player resmi di bawah.</p>
+<main class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <div class="brand-logo">♪</div>
+      <div>
+        <h1>Melodia</h1>
+        <p class="brand-sub">Sopar Music Room</p>
+      </div>
+    </div>
+    <p class="tag">Kumpulkan lagu favoritmu dalam satu playlist. Tempel link audio, tekan play, dan Melodia mengingat daftarnya di perangkat ini.</p>
+    <form class="add-form" id="addForm">
+      <input id="addUrl" type="url" placeholder="URL audio (mp3 / ogg / m4a / wav)…" required />
+      <input id="addTitle" type="text" placeholder="Judul (opsional)" autocomplete="off" />
+      <input id="addArtist" type="text" placeholder="Artis (opsional)" autocomplete="off" />
+      <button class="btn-primary" type="submit">Tambah</button>
+    </form>
+    <p class="hint">Playlist disimpan di browser ini (localStorage) — tidak diunggah ke mana pun. URL harus bisa diakses publik &amp; mengizinkan pemutaran lintas situs.</p>
   </header>
 
-  <section class="card">
-    <h2>Cari di SoundCloud</h2>
-    <form class="sc-form" id="scForm">
-      <input id="scQuery" type="search" placeholder="Judul lagu atau nama artis…" autocomplete="off" />
-      <button type="submit">Cari</button>
-    </form>
-    <div class="chips" id="chips"></div>
+  <section class="card player" aria-label="Pemutar">
+    <div class="cover" id="cover">
+      <span aria-hidden="true">♪</span>
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="now">
+      <p class="now-label">Now playing</p>
+      <h2 id="nowTitle">Belum ada lagu</h2>
+      <p class="now-artist" id="nowArtist">Tambahkan lagu ke playlist untuk mulai</p>
+      <div class="seek-row">
+        <span id="tCur">0:00</span>
+        <input class="seek" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Posisi lagu" disabled />
+        <span id="tDur">0:00</span>
+      </div>
+      <div class="controls">
+        <button class="ctrl" id="shuffleBtn" type="button" title="Acak" aria-pressed="false">⤨</button>
+        <button class="ctrl" id="prevBtn" type="button" title="Sebelumnya">⏮</button>
+        <button class="ctrl main" id="playBtn" type="button" title="Putar">▶</button>
+        <button class="ctrl" id="nextBtn" type="button" title="Berikutnya">⏭</button>
+        <button class="ctrl" id="repeatBtn" type="button" title="Ulangi" aria-pressed="false">↻</button>
+        <div class="vol">
+          <span aria-hidden="true">🔊</span>
+          <input id="vol" type="range" min="0" max="100" step="1" value="80" aria-label="Volume" />
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="card">
-    <h2>Player</h2>
-    <div id="scPlayer"></div>
-    <a class="open-sc" id="openSc" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer">Buka SoundCloud ↗</a>
+  <section class="card" aria-label="Playlist">
+    <div class="list-head">
+      <h2>Playlist <span class="pill" id="count">0</span></h2>
+      <input class="filter" id="filter" type="search" placeholder="Cari di playlist…" autocomplete="off" />
+    </div>
+    <ul class="tracklist" id="tracklist"></ul>
+    <div class="empty" id="emptyState">
+      Playlist masih kosong. Tempel link audio di kolom atas, misalnya
+      <code>https://contoh.com/lagu.mp3</code> — setelah ditambahkan, lagu langsung muncul di sini.
+    </div>
   </section>
+
+  <footer class="foot">Melodia · Sopar Music Room — dibuat untuk dipakai sendiri.</footer>
 </main>
+
+<audio id="audio" preload="metadata"></audio>
 
 <script>
 (function(){
-  /* ▼▼ ISI DENGAN URL PROFIL / PLAYLIST / TRACK SOUNDCLOUD MILIKMU ▼▼
-     contoh: 'https://soundcloud.com/nama-kamu/sets/playlist-favorit'
-     Kalau dibiarkan kosong, halaman memakai mode pencarian saja. */
-  var SC_URL = '';
+  'use strict';
 
-  var player = document.getElementById('scPlayer');
-  var form   = document.getElementById('scForm');
-  var input  = document.getElementById('scQuery');
-  var openSc = document.getElementById('openSc');
-  var chips  = document.getElementById('chips');
+  var KEY = 'melodia.playlist.v1';
+  var audio   = document.getElementById('audio');
+  var cover   = document.getElementById('cover');
+  var nowT    = document.getElementById('nowTitle');
+  var nowA    = document.getElementById('nowArtist');
+  var seek    = document.getElementById('seek');
+  var tCur    = document.getElementById('tCur');
+  var tDur    = document.getElementById('tDur');
+  var playBtn = document.getElementById('playBtn');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var shufBtn = document.getElementById('shuffleBtn');
+  var repBtn  = document.getElementById('repeatBtn');
+  var vol     = document.getElementById('vol');
+  var listEl  = document.getElementById('tracklist');
+  var emptyEl = document.getElementById('emptyState');
+  var countEl = document.getElementById('count');
+  var filterEl= document.getElementById('filter');
+  var form    = document.getElementById('addForm');
 
-  var genre = ['Free Fire Remix', 'Phonk', 'Lofi', 'EDM', 'Hip Hop', 'Acoustic Cover'];
+  var tracks  = [];
+  var current = -1;
+  var shuffle = false;
+  var repeat  = 'off'; // off | all | one
+  var seeking = false;
 
-  function embed(url){
-    var src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) +
-              '&color=%23ff7a1a&auto_play=false&hide_related=true' +
-              '&show_comments=false&show_user=true&show_reposts=false&visual=true';
-    var f = document.createElement('iframe');
-    f.height = '320';
-    f.scrolling = 'no';
-    f.frameBorder = 'no';
-    f.allow = 'autoplay';
-    f.title = 'SoundCloud player';
-    f.src = src;
-    player.innerHTML = '';
-    player.appendChild(f);
+  /* ---------- simpan / muat ---------- */
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (Array.isArray(data)) {
+        tracks = data.filter(function(t){
+          return t && typeof t.url === 'string' && t.url;
+        }).map(function(t){
+          return {
+            url: t.url,
+            title: typeof t.title === 'string' ? t.title : '',
+            artist: typeof t.artist === 'string' ? t.artist : ''
+          };
+        });
+      }
+    } catch (e) { tracks = []; }
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(tracks)); } catch (e) {}
   }
 
-  if (SC_URL) {
-    embed(SC_URL);
-    openSc.href = SC_URL;
-  } else {
-    var note = document.createElement('div');
-    note.className = 'empty';
-    note.innerHTML = 'Player belum diisi. Buka <code>music.html</code>, lalu isi variabel ' +
-                     '<code>SC_URL</code> dengan link profil atau playlist SoundCloud-mu ' +
-                     '(harus link publik, bukan hasil pencarian).';
-    player.appendChild(note);
+  /* ---------- util ---------- */
+  function fmt(sec){
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return m + ':' + (s < 10 ? '0' + s : s);
+  }
+  function guessTitle(url){
+    try {
+      var name = decodeURIComponent(url.split('/').pop().split('?')[0]);
+      name = name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim();
+      return name || url;
+    } catch (e) { return url; }
+  }
+  function titleOf(t){ return (t.title || guessTitle(t.url)); }
+  function artistOf(t){ return t.artist || 'Tanpa artis'; }
+
+  /* ---------- render ---------- */
+  function render(){
+    var q = (filterEl.value || '').toLowerCase().trim();
+    listEl.innerHTML = '';
+    countEl.textContent = tracks.length;
+
+    var shown = 0;
+    tracks.forEach(function(t, i){
+      var hay = (titleOf(t) + ' ' + artistOf(t)).toLowerCase();
+      if (q && hay.indexOf(q) === -1) return;
+      shown++;
+
+      var li = document.createElement('li');
+      li.className = 'track' + (i === current ? ' active' : '');
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
+      li.dataset.idx = String(i);
+
+      var num = document.createElement('span');
+      num.className = 'track-num';
+      num.textContent = (i === current && !audio.paused) ? '▶' : String(i + 1);
+
+      var info = document.createElement('div');
+      info.className = 'track-info';
+      var tt = document.createElement('div');
+      tt.className = 'track-title';
+      tt.textContent = titleOf(t);
+      var ta = document.createElement('div');
+      ta.className = 'track-artist';
+      ta.textContent = artistOf(t);
+      info.appendChild(tt);
+      info.appendChild(ta);
+
+      var time = document.createElement('span');
+      time.className = 'track-time';
+      time.textContent = (i === current && isFinite(audio.duration)) ? fmt(audio.duration) : '—';
+
+      var del = document.createElement('button');
+      del.className = 'track-del';
+      del.type = 'button';
+      del.title = 'Hapus dari playlist';
+      del.setAttribute('aria-label', 'Hapus ' + titleOf(t));
+      del.textContent = '✕';
+
+      li.appendChild(num);
+      li.appendChild(info);
+      li.appendChild(time);
+      li.appendChild(del);
+      listEl.appendChild(li);
+    });
+
+    emptyEl.style.display = shown === 0 ? '' : 'none';
+    if (shown === 0 && tracks.length > 0) {
+      emptyEl.textContent = 'Tidak ada lagu yang cocok dengan pencarian.';
+    } else if (tracks.length === 0) {
+      emptyEl.innerHTML = 'Playlist masih kosong. Tempel link audio di kolom atas, misalnya ' +
+        '<code>https://contoh.com/lagu.mp3</code> — setelah ditambahkan, lagu langsung muncul di sini.';
+    }
+    updateNow();
   }
 
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    var q = input.value.trim();
-    if (!q) { input.focus(); return; }
-    window.open('https://soundcloud.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  function updateNow(){
+    var t = tracks[current];
+    if (!t) {
+      nowT.textContent = 'Belum ada lagu';
+      nowA.textContent = 'Tambahkan lagu ke playlist untuk mulai';
+      seek.disabled = true;
+      seek.value = 0;
+      tCur.textContent = '0:00';
+      tDur.textContent = '0:00';
+      playBtn.textContent = '▶';
+      cover.classList.remove('playing');
+      return;
+    }
+    nowT.textContent = titleOf(t);
+    nowA.textContent = artistOf(t);
+    seek.disabled = false;
+    playBtn.textContent = audio.paused ? '▶' : '❚❚';
+    playBtn.setAttribute('aria-label', audio.paused ? 'Putar' : 'Jeda');
+    cover.classList.toggle('playing', !audio.paused);
+  }
+
+  /* ---------- pemutaran ---------- */
+  function playAt(i){
+    if (!tracks.length) return;
+    if (i < 0 || i >= tracks.length) return;
+    current = i;
+    audio.src = tracks[i].url;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function(){ updateNow(); });
+    render();
+  }
+  function toggle(){
+    if (!tracks.length) { form.querySelector('#addUrl').focus(); return; }
+    if (current === -1) { playAt(0); return; }
+    if (audio.paused) { audio.play().catch(function(){}); } else { audio.pause(); }
+  }
+  function step(dir){
+    if (!tracks.length) return;
+    if (shuffle && tracks.length > 1) {
+      var n = current;
+      while (n === current) n = Math.floor(Math.random() * tracks.length);
+      playAt(n);
+      return;
+    }
+    var next = current + dir;
+    if (next >= tracks.length) { next = repeat === 'off' ? 0 : 0; }
+    if (next < 0) next = tracks.length - 1;
+    playAt(next);
+  }
+
+  /* ---------- event audio ---------- */
+  audio.addEventListener('play', function(){ updateNow(); render(); });
+  audio.addEventListener('pause', function(){ updateNow(); render(); });
+  audio.addEventListener('loadedmetadata', function(){
+    tDur.textContent = fmt(audio.duration);
+    seek.value = 0;
+    render();
+  });
+  audio.addEventListener('timeupdate', function(){
+    if (seeking) return;
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
+    }
+    tCur.textContent = fmt(audio.currentTime);
+  });
+  audio.addEventListener('ended', function(){
+    if (repeat === 'one') { audio.currentTime = 0; audio.play().catch(function(){}); return; }
+    if (repeat === 'off' && current === tracks.length - 1 && !shuffle) {
+      audio.pause();
+      audio.currentTime = 0;
+      updateNow();
+      return;
+    }
+    step(1);
+  });
+  audio.addEventListener('error', function(){
+    if (!tracks[current]) return;
+    nowA.textContent = 'Gagal memuat audio — cek apakah URL masih valid & bisa diakses publik.';
+    cover.classList.remove('playing');
+    playBtn.textContent = '▶';
   });
 
-  genre.forEach(function(name){
-    var b = document.createElement('button');
-    b.className = 'chip';
-    b.type = 'button';
-    b.textContent = name;
-    b.addEventListener('click', function(){
-      input.value = name;
-      window.open('https://soundcloud.com/search?q=' + encodeURIComponent(name), '_blank', 'noopener');
+  /* ---------- kontrol ---------- */
+  playBtn.addEventListener('click', toggle);
+  nextBtn.addEventListener('click', function(){ step(1); });
+  prevBtn.addEventListener('click', function(){
+    if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+    step(-1);
+  });
+  shufBtn.addEventListener('click', function(){
+    shuffle = !shuffle;
+    shufBtn.classList.toggle('on', shuffle);
+    shufBtn.setAttribute('aria-pressed', shuffle ? 'true' : 'false');
+  });
+  repBtn.addEventListener('click', function(){
+    repeat = repeat === 'off' ? 'all' : (repeat === 'all' ? 'one' : 'off');
+    repBtn.classList.toggle('on', repeat !== 'off');
+    repBtn.textContent = repeat === 'one' ? '↻1' : '↻';
+    repBtn.setAttribute('aria-pressed', repeat !== 'off' ? 'true' : 'false');
+    repBtn.title = repeat === 'off' ? 'Ulangi: mati' : (repeat === 'all' ? 'Ulangi: semua' : 'Ulangi: satu lagu');
+  });
+
+  seek.addEventListener('input', function(){
+    seeking = true;
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      tCur.textContent = fmt((seek.value / 1000) * audio.duration);
+    }
+  });
+  seek.addEventListener('change', function(){
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = (seek.value / 1000) * audio.duration;
+    }
+    seeking = false;
+  });
+  vol.addEventListener('input', function(){
+    audio.volume = Math.min(1, Math.max(0, vol.value / 100));
+    try { localStorage.setItem(KEY + '.vol', vol.value); } catch (e) {}
+  });
+
+  /* ---------- playlist: klik, hapus ---------- */
+  listEl.addEventListener('click', function(e){
+    var li = e.target.closest ? e.target.closest('.track') : null;
+    if (!li) return;
+    var idx = parseInt(li.dataset.idx, 10);
+    if (e.target.classList.contains('track-del')) {
+      e.stopPropagation();
+      var wasCurrent = idx === current;
+      tracks.splice(idx, 1);
+      if (wasCurrent) {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        current = -1;
+      } else if (idx < current) {
+        current--;
+      }
+      save();
+      render();
+      return;
+    }
+    playAt(idx);
+  });
+  listEl.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var li = e.target.closest ? e.target.closest('.track') : null;
+    if (!li) return;
+    e.preventDefault();
+    playAt(parseInt(li.dataset.idx, 10));
+  });
+
+  /* ---------- tambah lagu ---------- */
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var urlEl = document.getElementById('addUrl');
+    var url = urlEl.value.trim();
+    if (!url) { urlEl.focus(); return; }
+    tracks.push({
+      url: url,
+      title: document.getElementById('addTitle').value.trim(),
+      artist: document.getElementById('addArtist').value.trim()
     });
-    chips.appendChild(b);
+    save();
+    form.reset();
+    urlEl.focus();
+    filterEl.value = '';
+    render();
+    if (current === -1) playAt(tracks.length - 1);
+  });
+
+  filterEl.addEventListener('input', render);
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggle(); return; }
+    if (e.key === 'ArrowRight') { if (isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 5); }
+    if (e.key === 'ArrowLeft')  { audio.currentTime = Math.max(0, audio.currentTime - 5); }
+    if (e.key === 'n' || e.key === 'N') step(1);
+    if (e.key === 'p' || e.key === 'P') step(-1);
   });
 
   /* ---------- menu drawer ---------- */
@@ -269,6 +657,15 @@
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape' || e.keyCode === 27) closeMenu();
   });
-})();</script>
-</body>
-</html>
+
+  /* ---------- init ---------- */
+  load();
+  try {
+    var v = localStorage.getItem(KEY + '.vol');
+    if (v !== null) { vol.value = v; }
+  } catch (e) {}
+  audio.volume = Math.min(1, Math.max(0, vol.value / 100));
+  render();
+})();
+</script>
+</body></html>
