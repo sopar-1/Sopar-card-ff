@@ -749,7 +749,6 @@
   /* ===================== MESIN: STATISTIK PER JAM ===================== */
   var HOUR_MS = 3600000;
   var LS_CFG  = "ff.cfg.v1";
-  var LS_GH   = "ff.gh.v1";
   var DEFAULTS = JSON.parse(JSON.stringify(MODES));
   var CFG = {
     uid: DATA.uid,
@@ -1168,81 +1167,17 @@
     return { wrap: wrap, ta: ta, close: function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); } };
   }
 
-  function ghConf() {
-    try { return JSON.parse(localStorage.getItem(LS_GH) || "{}"); } catch (e) { return {}; }
-  }
-  function ghSave(o) { localStorage.setItem(LS_GH, JSON.stringify(o)); }
-  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
-
   function publishConfig() {
-    var g = ghConf();
-    if (!g.token || !g.repo) { askGithub(publishConfig); return; }
-    var branch = g.branch || "main";
-    var path = g.path || "config.json";
-    var url = "https://api.github.com/repos/" + g.repo + "/contents/" + path;
-    var headers = {
-      "Authorization": "Bearer " + g.token,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    };
-    admToast("Menghubungi GitHub…");
-    fetch(url + "?ref=" + encodeURIComponent(branch), { headers: headers })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (ex) {
-        var body = {
-          message: "Update config dashboard " + new Date().toISOString().slice(0, 16).replace("T", " "),
-          content: b64(JSON.stringify(CFG, null, 2)),
-          branch: branch
-        };
-        if (ex && ex.sha) body.sha = ex.sha;
-        return fetch(url, { method: "PUT", headers: headers, body: JSON.stringify(body) });
-      })
-      .then(function (r) {
-        if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 180)); });
-        localStorage.setItem(LS_CFG, JSON.stringify(CFG));
-        admToast("✔ Terpublikasi. Muat ulang halaman ~1 menit.");
-      })
-      .catch(function (e) { admToast("Gagal publikasi: " + e.message); });
-  }
-
-  function askGithub(cb) {
-    var g = ghConf();
-    var box = openModal("Publikasi ke GitHub", "", [
-      ["Batal", function (x, m) { m.close(); }, "ghost"],
-      ["Simpan setelan", function (x, m) {
-        ghSave({
-          repo: val("ghRepo"), branch: val("ghBranch") || "main", path: val("ghPath") || "config.json", token: val("ghToken")
-        });
-        m.close();
-        cb();
-        function val(n) { var e = document.getElementById(n); return e ? e.value.trim() : ""; }
-      }, "publish"],
-      ["Uji koneksi", function (x, m) {
-        var repo = val("ghRepo"), tk = val("ghToken");
-        if (!repo || !tk) return admToast("Repo & token wajib diisi");
-        fetch("https://api.github.com/repos/" + repo, { headers: { "Authorization": "Bearer " + tk } })
-          .then(function (r) { admToast(r.ok ? "✔ Token & repo valid" : "✗ Gagal (" + r.status + ")"); })
-          .catch(function () { admToast("✗ Tidak bisa menghubungi GitHub"); });
-        function val(n) { var e = document.getElementById(n); return e ? e.value.trim() : ""; }
-      }, "ghost"]
-    ]);
-    box.ta.style.display = "none";
-    var form = document.createElement("div");
-    form.className = "adm-grid";
-    form.appendChild(mkField("Repo (owner/nama)", g.repo || "", function () {}, "text"));
-    form.lastChild.querySelector("input").id = "ghRepo";
-    form.appendChild(mkField("Branch", g.branch || "main", function () {}, "text"));
-    form.lastChild.querySelector("input").id = "ghBranch";
-    form.appendChild(mkField("Path file", g.path || "config.json", function () {}, "text"));
-    form.lastChild.querySelector("input").id = "ghPath";
-    form.appendChild(mkField("Token (PAT)", g.token || "", function () {}, "password"));
-    form.lastChild.querySelector("input").id = "ghToken";
-    box.ta.parentNode.insertBefore(form, box.ta);
-    var note = document.createElement("p");
-    note.className = "adm-help";
-    note.style.margin = "0";
-    note.textContent = "Token disimpan hanya di browser ini. Buat token scope 'repo' (classic) atau izin Contents: write (fine-grained).";
-    box.ta.parentNode.insertBefore(note, box.ta);
+    var txt = JSON.stringify(CFG, null, 2);
+    var b = new Blob([txt], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "config.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 500);
+    localStorage.setItem(LS_CFG, JSON.stringify(CFG));
+    admToast("✔ config.json diunduh. Unggah ke repo (timpa config.json).");
   }
 
   function buildAdmin(root) {
@@ -1284,7 +1219,7 @@
       localStorage.setItem(LS_CFG, JSON.stringify(CFG));
       admToast("✔ Tersimpan di perangkat ini");
     }));
-    bar.appendChild(mkBtn("Publikasikan", "publish", publishConfig));
+    bar.appendChild(mkBtn("Unduh config.json", "publish", publishConfig));
     bar.appendChild(mkBtn("Ekspor", "ghost", function () {
       var m = openModal("Ekspor config.json", JSON.stringify(CFG, null, 2), [
         ["Tutup", function (x, mo) { mo.close(); }, "ghost"],
