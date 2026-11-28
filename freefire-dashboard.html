@@ -358,9 +358,105 @@
     .mode-switch{width:100%}
     .mode-btn{flex:1 1 0; text-align:center}
   }
+  /* ================= MENU: HAMBURGER + DRAWER ================= */
+  .menu-btn{
+    position:fixed; top:14px; left:14px; z-index:60;
+    width:44px; height:44px; display:grid; place-items:center;
+    border-radius:13px; cursor:pointer; color:var(--text);
+    background:rgba(19,26,38,.86);
+    border:1px solid var(--stroke-2);
+    box-shadow:0 14px 30px -18px rgba(0,0,0,.95);
+    transition:transform .12s, background .2s, border-color .2s;
+  }
+  .menu-btn:hover{background:rgba(26,34,49,.96); border-color:rgba(255,122,26,.55)}
+  .menu-btn:active{transform:scale(.95)}
+  .menu-btn:focus-visible{outline:2px solid rgba(255,122,26,.7); outline-offset:2px}
+  .menu-btn span{display:block; width:20px; height:2px; border-radius:2px; background:currentColor; transition:transform .25s, opacity .2s}
+  .menu-btn span + span{margin-top:5px}
+  body.menu-open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  body.menu-open .menu-btn span:nth-child(2){opacity:0}
+  body.menu-open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  .menu-scrim{
+    position:fixed; inset:0; z-index:70; background:rgba(4,7,12,.62);
+    opacity:0; pointer-events:none; transition:opacity .28s;
+  }
+  body.menu-open .menu-scrim{opacity:1; pointer-events:auto}
+
+  .menu-drawer{
+    position:fixed; z-index:80; top:0; left:0; bottom:0;
+    width:min(300px,84vw); display:flex; flex-direction:column;
+    padding:18px 16px 22px; overflow-y:auto;
+    background:linear-gradient(180deg,#131a26,#0e1420);
+    border-right:1px solid var(--stroke-2);
+    box-shadow:26px 0 60px -30px rgba(0,0,0,.95);
+    transform:translateX(-102%); visibility:hidden;
+    transition:transform .3s cubic-bezier(.22,.9,.24,1), visibility 0s linear .3s;
+  }
+  body.menu-open .menu-drawer{
+    transform:none; visibility:visible;
+    transition:transform .3s cubic-bezier(.22,.9,.24,1), visibility 0s;
+  }
+  .menu-head{display:flex; align-items:center; gap:10px; padding:2px 4px 14px; border-bottom:1px solid var(--stroke)}
+  .menu-logo{
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    font-size:13px; font-weight:900; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 10px 22px -14px rgba(255,122,26,.9);
+  }
+  .menu-title{font-size:13px; font-weight:800; letter-spacing:.04em}
+  .menu-sub{font-size:10px; color:var(--muted); letter-spacing:.09em; text-transform:uppercase}
+  .menu-nav{display:flex; flex-direction:column; gap:4px; padding-top:12px}
+  .menu-link{
+    display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:11px;
+    color:#cbd4e6; text-decoration:none; font-size:13.5px; font-weight:700;
+    border:1px solid transparent;
+    transition:background .2s, color .2s, border-color .2s, transform .12s;
+  }
+  .menu-link:hover{background:rgba(255,255,255,.05); color:#fff; border-color:var(--stroke)}
+  .menu-link:active{transform:scale(.985)}
+  .menu-link[aria-current="page"]{
+    color:#fff; border-color:rgba(255,122,26,.38);
+    background:linear-gradient(180deg,rgba(255,122,26,.18),rgba(255,122,26,.05));
+  }
+  .menu-ico{width:20px; text-align:center; font-size:14px}
+  .menu-foot{
+    margin-top:auto; padding:14px 6px 0; border-top:1px solid var(--stroke);
+    font-size:10.5px; line-height:1.65; color:var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .menu-btn span, .menu-drawer, .menu-scrim{transition:none !important}
+  }
+  @media (max-width:680px){
+    .menu-btn{top:10px; left:10px; width:42px; height:42px}
+  }
 </style>
 </head>
 <body>
+<!-- ===================== MENU ===================== --><button class="menu-btn" id="menuBtn" type="button"
+        aria-label="Buka menu" aria-expanded="false" aria-controls="menuDrawer">
+  <span></span><span></span><span></span>
+</button>
+<div class="menu-scrim" id="menuScrim"></div>
+<aside class="menu-drawer" id="menuDrawer" aria-label="Menu utama" aria-hidden="true">
+  <div class="menu-head">
+    <div class="menu-logo">XE</div>
+    <div>
+      <div class="menu-title">XENXOR</div>
+      <div class="menu-sub">Free Fire Panel</div>
+    </div>
+  </div>
+  <nav class="menu-nav">
+    <a class="menu-link" href="freefire-dashboard.html" aria-current="page"><span class="menu-ico">▦</span>Dashboard</a>
+    <a class="menu-link" href="music.html"><span class="menu-ico">♪</span>Music</a>
+    <a class="menu-link" href="admin.html"><span class="menu-ico">⚙</span>Admin</a>
+    <a class="menu-link" href="index.html"><span class="menu-ico">⌂</span>Beranda</a>
+  </nav>
+  <div class="menu-foot">
+    Statistik akun &amp; pemutar musik.<br>
+    Tekan <b>Esc</b> untuk menutup menu.
+  </div></aside>
+
 
 <main class="dashboard">
 
@@ -1307,6 +1403,45 @@
   }
 
   boot();
+})();
+</script>
+
+<script>
+(function(){
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('menuDrawer');
+  var scrim = document.getElementById('menuScrim');
+  if (!btn || !drawer || !scrim) return;
+  var lastFocus = null;
+
+  function openMenu(){
+    lastFocus = document.activeElement;
+    document.body.classList.add('menu-open');
+    btn.setAttribute('aria-expanded', 'true');
+    drawer.setAttribute('aria-hidden', 'false');
+    var first = drawer.querySelector('a, button');
+    if (first) first.focus();
+  }
+  function closeMenu(){
+    if (!document.body.classList.contains('menu-open')) return;
+    document.body.classList.remove('menu-open');
+    btn.setAttribute('aria-expanded', 'false');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function toggleMenu(){
+    if (document.body.classList.contains('menu-open')) closeMenu(); else openMenu();
+  }
+
+  btn.addEventListener('click', function(e){ e.stopPropagation(); toggleMenu(); });
+  scrim.addEventListener('click', closeMenu);
+  drawer.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (a) closeMenu();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' || e.keyCode === 27) closeMenu();
+  });
 })();
 </script>
 </body>

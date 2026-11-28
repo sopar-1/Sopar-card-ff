@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Music — Free Fire Panel</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0b0f17; --panel:#131a26; --panel-2:#1a2231;
+    --stroke:rgba(255,255,255,.08); --stroke-2:rgba(255,255,255,.13);
+    --text:#f8fafc; --muted:#94a3b8;
+    --accent:#ff7a1a; --accent-2:#ffb347; --cyan:#38bdf8; --radius:16px;
+  }
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text); min-height:100vh; padding:30px 18px 64px;
+    background:
+      radial-gradient(900px 480px at 8% -10%, rgba(255,122,26,.16), transparent 62%),
+      radial-gradient(760px 420px at 102% 4%, rgba(34,211,238,.12), transparent 58%),
+      radial-gradient(620px 420px at 50% 120%, rgba(139,92,246,.13), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .music-wrap{position:relative; z-index:1; max-width:880px; margin:0 auto; display:flex; flex-direction:column; gap:18px}
+  .music-head h1{font-size:26px; letter-spacing:-.4px}
+  .music-head p{margin-top:6px; font-size:13px; color:var(--muted); line-height:1.6}
+  .card{
+    position:relative; overflow:hidden; padding:20px;
+    background:var(--panel); border:1px solid var(--stroke);
+    border-radius:var(--radius);
+    box-shadow:0 26px 54px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .card::before{
+    content:""; position:absolute; inset:0 0 auto 0; height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--cyan),#8b5cf6);
+  }
+  .card h2{font-size:13px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+  .sc-form{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+  .sc-form input{
+    flex:1 1 220px; min-width:0; font-family:inherit; font-size:13.5px; color:var(--text);
+    padding:11px 13px; border-radius:11px;
+    background:rgba(255,255,255,.04); border:1px solid var(--stroke-2);
+    transition:border-color .2s, background .2s;
+  }
+  .sc-form input::placeholder{color:#7b849b}
+  .sc-form input:focus{outline:none; border-color:rgba(255,122,26,.65); background:rgba(255,255,255,.06)}
+  .sc-form button{
+    appearance:none; border:0; cursor:pointer; font-family:inherit;
+    font-size:12.5px; font-weight:800; letter-spacing:.04em; color:#fff;
+    padding:11px 20px; border-radius:11px;
+    background:linear-gradient(180deg,rgba(255,122,26,.95),rgba(255,90,20,.95));
+    box-shadow:0 12px 26px -16px rgba(255,122,26,.95);
+    transition:transform .12s, filter .2s;
+  }
+  .sc-form button:hover{filter:brightness(1.07)}
+  .sc-form button:active{transform:scale(.97)}
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px}
+  .chip{
+    cursor:pointer; font-family:inherit; font-size:11.5px; font-weight:700; color:#cbd4e6;
+    padding:7px 13px; border-radius:999px;
+    background:rgba(255,255,255,.04); border:1px solid var(--stroke);
+    transition:background .2s, color .2s, border-color .2s;
+  }
+  .chip:hover{background:rgba(255,255,255,.08); color:#fff; border-color:var(--stroke-2)}
+  #scPlayer{margin-top:14px}
+  #scPlayer iframe{display:block; width:100%; border:0; border-radius:12px}
+  .empty{
+    margin-top:14px; padding:16px; border-radius:12px; font-size:12.5px; line-height:1.7;
+    color:var(--muted); background:rgba(255,255,255,.03);
+    border:1px dashed var(--stroke-2);
+  }
+  .empty code{color:var(--accent-2); font-size:12px}
+  .open-sc{
+    display:inline-flex; align-items:center; gap:8px; margin-top:14px;
+    text-decoration:none; font-size:12.5px; font-weight:800; color:#fff;
+    padding:11px 18px; border-radius:11px;
+    background:rgba(255,255,255,.06); border:1px solid var(--stroke-2);
+    transition:background .2s, border-color .2s;
+  }
+  .open-sc:hover{background:rgba(255,255,255,.1); border-color:rgba(255,122,26,.5)}
+  @media (max-width:680px){ body{padding:18px 12px 48px} .music-head h1{font-size:22px} }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
+
+  /* ================= MENU: HAMBURGER + DRAWER ================= */
+  .menu-btn{
+    position:fixed; top:14px; left:14px; z-index:60;
+    width:44px; height:44px; display:grid; place-items:center;
+    border-radius:13px; cursor:pointer; color:var(--text);
+    background:rgba(19,26,38,.86); border:1px solid var(--stroke-2);
+    box-shadow:0 14px 30px -18px rgba(0,0,0,.95);
+    transition:transform .12s, background .2s, border-color .2s;
+  }
+  .menu-btn:hover{background:rgba(26,34,49,.96); border-color:rgba(255,122,26,.55)}
+  .menu-btn:active{transform:scale(.95)}
+  .menu-btn:focus-visible{outline:2px solid rgba(255,122,26,.7); outline-offset:2px}
+  .menu-btn span{display:block; width:20px; height:2px; border-radius:2px; background:currentColor; transition:transform .25s, opacity .2s}
+  .menu-btn span + span{margin-top:5px}
+  body.menu-open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  body.menu-open .menu-btn span:nth-child(2){opacity:0}
+  body.menu-open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .menu-scrim{position:fixed; inset:0; z-index:70; background:rgba(4,7,12,.62); opacity:0; pointer-events:none; transition:opacity .28s}
+  body.menu-open .menu-scrim{opacity:1; pointer-events:auto}
+  .menu-drawer{
+    position:fixed; z-index:80; top:0; left:0; bottom:0; width:min(300px,84vw);
+    display:flex; flex-direction:column; padding:18px 16px 22px; overflow-y:auto;
+    background:linear-gradient(180deg,#131a26,#0e1420);
+    border-right:1px solid var(--stroke-2);
+    box-shadow:26px 0 60px -30px rgba(0,0,0,.95);
+    transform:translateX(-102%); visibility:hidden;
+    transition:transform .3s cubic-bezier(.22,.9,.24,1), visibility 0s linear .3s;
+  }
+  body.menu-open .menu-drawer{transform:none; visibility:visible; transition:transform .3s cubic-bezier(.22,.9,.24,1), visibility 0s}
+  .menu-head{display:flex; align-items:center; gap:10px; padding:2px 4px 14px; border-bottom:1px solid var(--stroke)}
+  .menu-logo{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:13px; font-weight:900; color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 10px 22px -14px rgba(255,122,26,.9)}
+  .menu-title{font-size:13px; font-weight:800; letter-spacing:.04em}
+  .menu-sub{font-size:10px; color:var(--muted); letter-spacing:.09em; text-transform:uppercase}
+  .menu-nav{display:flex; flex-direction:column; gap:4px; padding-top:12px}
+  .menu-link{
+    display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:11px;
+    color:#cbd4e6; text-decoration:none; font-size:13.5px; font-weight:700;
+    border:1px solid transparent; transition:background .2s, color .2s, border-color .2s, transform .12s;
+  }
+  .menu-link:hover{background:rgba(255,255,255,.05); color:#fff; border-color:var(--stroke)}
+  .menu-link:active{transform:scale(.985)}
+  .menu-link[aria-current="page"]{color:#fff; border-color:rgba(255,122,26,.38); background:linear-gradient(180deg,rgba(255,122,26,.18),rgba(255,122,26,.05))}
+  .menu-ico{width:20px; text-align:center; font-size:14px}
+  .menu-foot{margin-top:auto; padding:14px 6px 0; border-top:1px solid var(--stroke); font-size:10.5px; line-height:1.65; color:var(--muted)}</style>
+</head>
+<body>
+
+<!-- ===================== MENU ===================== --><button class="menu-btn" id="menuBtn" type="button"
+        aria-label="Buka menu" aria-expanded="false" aria-controls="menuDrawer">
+  <span></span><span></span><span></span></button>
+<div class="menu-scrim" id="menuScrim"></div>
+<aside class="menu-drawer" id="menuDrawer" aria-label="Menu utama" aria-hidden="true">
+  <div class="menu-head">
+    <div class="menu-logo">XE</div>
+    <div>
+      <div class="menu-title">XENXOR</div>
+      <div class="menu-sub">Free Fire Panel</div>
+    </div>
+  </div>
+  <nav class="menu-nav">
+    <a class="menu-link" href="freefire-dashboard.html"><span class="menu-ico">▦</span>Dashboard</a>
+    <a class="menu-link" href="music.html" aria-current="page"><span class="menu-ico">♪</span>Music</a>
+    <a class="menu-link" href="admin.html"><span class="menu-ico">⚙</span>Admin</a>
+    <a class="menu-link" href="index.html"><span class="menu-ico">⌂</span>Beranda</a>
+  </nav>
+  <div class="menu-foot">
+    Statistik akun &amp; pemutar musik.<br>
+    Tekan <b>Esc</b> untuk menutup menu.
+  </div>
+</aside>
+
+<main class="music-wrap">
+  <header class="music-head">
+    <h1>Music</h1>
+    <p>Cari lagu lewat SoundCloud, atau putar playlist yang sudah disiapkan lewat player resmi di bawah.</p>
+  </header>
+
+  <section class="card">
+    <h2>Cari di SoundCloud</h2>
+    <form class="sc-form" id="scForm">
+      <input id="scQuery" type="search" placeholder="Judul lagu atau nama artis…" autocomplete="off" />
+      <button type="submit">Cari</button>
+    </form>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="card">
+    <h2>Player</h2>
+    <div id="scPlayer"></div>
+    <a class="open-sc" id="openSc" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer">Buka SoundCloud ↗</a>
+  </section>
+</main>
+
+<script>
+(function(){
+  /* ▼▼ ISI DENGAN URL PROFIL / PLAYLIST / TRACK SOUNDCLOUD MILIKMU ▼▼
+     contoh: 'https://soundcloud.com/nama-kamu/sets/playlist-favorit'
+     Kalau dibiarkan kosong, halaman memakai mode pencarian saja. */
+  var SC_URL = '';
+
+  var player = document.getElementById('scPlayer');
+  var form   = document.getElementById('scForm');
+  var input  = document.getElementById('scQuery');
+  var openSc = document.getElementById('openSc');
+  var chips  = document.getElementById('chips');
+
+  var genre = ['Free Fire Remix', 'Phonk', 'Lofi', 'EDM', 'Hip Hop', 'Acoustic Cover'];
+
+  function embed(url){
+    var src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) +
+              '&color=%23ff7a1a&auto_play=false&hide_related=true' +
+              '&show_comments=false&show_user=true&show_reposts=false&visual=true';
+    var f = document.createElement('iframe');
+    f.height = '320';
+    f.scrolling = 'no';
+    f.frameBorder = 'no';
+    f.allow = 'autoplay';
+    f.title = 'SoundCloud player';
+    f.src = src;
+    player.innerHTML = '';
+    player.appendChild(f);
+  }
+
+  if (SC_URL) {
+    embed(SC_URL);
+    openSc.href = SC_URL;
+  } else {
+    var note = document.createElement('div');
+    note.className = 'empty';
+    note.innerHTML = 'Player belum diisi. Buka <code>music.html</code>, lalu isi variabel ' +
+                     '<code>SC_URL</code> dengan link profil atau playlist SoundCloud-mu ' +
+                     '(harus link publik, bukan hasil pencarian).';
+    player.appendChild(note);
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = input.value.trim();
+    if (!q) { input.focus(); return; }
+    window.open('https://soundcloud.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  });
+
+  genre.forEach(function(name){
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', function(){
+      input.value = name;
+      window.open('https://soundcloud.com/search?q=' + encodeURIComponent(name), '_blank', 'noopener');
+    });
+    chips.appendChild(b);
+  });
+
+  /* ---------- menu drawer ---------- */
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('menuDrawer');
+  var scrim = document.getElementById('menuScrim');
+  var lastFocus = null;
+
+  function openMenu(){
+    lastFocus = document.activeElement;
+    document.body.classList.add('menu-open');
+    btn.setAttribute('aria-expanded', 'true');
+    drawer.setAttribute('aria-hidden', 'false');
+    var first = drawer.querySelector('a, button');
+    if (first) first.focus();
+  }
+  function closeMenu(){
+    if (!document.body.classList.contains('menu-open')) return;
+    document.body.classList.remove('menu-open');
+    btn.setAttribute('aria-expanded', 'false');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if (document.body.classList.contains('menu-open')) closeMenu(); else openMenu();
+  });
+  scrim.addEventListener('click', closeMenu);
+  drawer.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (a) closeMenu();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' || e.keyCode === 27) closeMenu();
+  });
+})();</script>
+</body>
+</html>
